@@ -1,0 +1,8 @@
+{
+  "config": {
+    "webhookUrl": "https://inovai-n8n.cifl61.easypanel.host/webhook/PrataRocha",
+    "filterIdExpression": "5252278297034752"
+  },
+  "templates": {},
+  "executions": []
+}
