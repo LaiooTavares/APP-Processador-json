@@ -179,18 +179,21 @@ function formatByMonthAndWeek(professionalDataArray) {
         const dateParts = dateString.split('-'); // Formato: YYYY-MM-DD
         const dayOfMonth = parseInt(dateParts[2], 10);
         const monthIndex = parseInt(dateParts[1], 10) - 1;
+        const year = dateParts[0]; // <-- MUDANÇA: Captura o ano
         
         // Determina o nome do mês e a semana do mês
-        const monthName = MONTH_NAMES[monthIndex];
+        const monthNameOnly = MONTH_NAMES[monthIndex]; // <-- MUDANÇA: Renomeado (era monthName)
+        const monthYearKey = `${monthNameOnly} ${year}`; // <-- MUDANÇA: Nova chave (ex: "Maio 2025")
+
         const weekNumber = Math.floor((dayOfMonth - 1) / 7) + 1;
         const weekKey = `semana_${weekNumber}`;
 
         // Cria a estrutura aninhada se não existir
-        if (!months[monthName]) {
-            months[monthName] = {};
+        if (!months[monthYearKey]) { // <-- MUDANÇA: Usa a nova chave com ano
+            months[monthYearKey] = {};
         }
-        if (!months[monthName][weekKey]) {
-            months[monthName][weekKey] = [];
+        if (!months[monthYearKey][weekKey]) { // <-- MUDANÇA: Usa a nova chave com ano
+            months[monthYearKey][weekKey] = [];
         }
 
         // Formata a string de horário sem o mês
@@ -199,15 +202,19 @@ function formatByMonthAndWeek(professionalDataArray) {
         const formattedString = `${abbreviatedDay} dia ${dayOfMonth} as ${timesString}`;
 
         // Adiciona a string formatada ao local correto
-        months[monthName][weekKey].push(formattedString);
+        months[monthYearKey][weekKey].push(formattedString); // <-- MUDANÇA: Usa a nova chave com ano
     }
 
     // Transforma o objeto 'months' no formato final de array de resposta
     const finalResponse = [];
-    for (const monthName in months) {
-        const dynamicKey = `horarios_por_semana_${monthName}`;
+    for (const monthKey in months) { // <-- MUDANÇA: Renomeado (era monthName, agora é "Maio 2025")
+        
+        // Formata a chave para substituir espaço por underscore (ex: "Maio 2025" -> "Maio_2025")
+        const formattedMonthKey = monthKey.replace(' ', '_'); // <-- MUDANÇA: Formata a chave final
+
+        const dynamicKey = `horarios_por_semana_${formattedMonthKey}`; // <-- MUDANÇA: Usa a chave formatada
         const monthObject = {
-            [dynamicKey]: months[monthName]
+            [dynamicKey]: months[monthKey] // Usa a chave original (monthKey) para acessar os dados
         };
         finalResponse.push(monthObject);
     }
@@ -433,4 +440,3 @@ server.listen(PORT, () => {
         fs.writeFileSync(DB_PATH, JSON.stringify({ config: {}, executions: [] }, null, 2));
     }
 });
-//
